@@ -16,27 +16,58 @@ There is a launch config at `.claude/launch.json` (name: `site`, port 8765) for
 
 ## Pick up here
 
-Rewritten 2026-10-31. The old Foodie files are deleted, the dead card CSS is
-gone, Mojo's pictures are WebP, `og:image` is set, and Clive is marked as
-released. Nothing is half-built.
+Rewritten 2026-10-31 at the end of the session. The tree is clean and
+nothing is half-built. Everything up to the Clive page is pushed and live;
+check `git status -sb` for whether this notes commit was pushed too. That day: the old Foodie
+files and the dead card CSS were deleted, Mojo's pictures became WebP, `og:image`
+was set, and Clive (shipped 2026-10-30) got its full product page, which Duncan
+approved and had pushed.
 
-1. **Duncan to look over `clive.html`** (built 2026-10-31, not yet pushed
-   unless the git log says so). Clive shipped on 2026-10-30 (free, macOS 26, App
-   Store id **6825200276**). The page is laid out like `mojo.html`; its words are
-   the App Store description, one point per picture. Duncan's calls, same day:
-   the **keyboard shot is the lead**, not the library; **no file-format list**
-   ("Plays TZX, TAP…" read as AI speak); and the long one-sentence headings
-   wrapped badly, so each bullet is now a **short heading lifted from its own
-   words** with the rest of the sentence under it ("Faithful to the original
-   hardware", "Fun extras", …). No new words were added. The Jetpac App Store
-   shot was left out (near square, so huge at full width). "GPU-based Metal
-   graphics" breaks the no-framework-names rule but is Duncan's — ask before
-   cutting it. The 30 s app preview video is not used.
-2. **Stiction availability wording.** `stiction.html` has the buttons but no
-   eyebrow, heading or "what it needs to run" line. Needs Duncan's words.
-3. **Privacy pages have no `og:image`.** Nobody shares them; left alone.
+1. **Ask Duncan about "GPU-based Metal graphics."** on `clive.html`. It now
+   stands alone as the line under "Dark mode and full screen" and looks thin.
+   It is his App Store wording, but it breaks the no-framework-names rule (see
+   **Copy**). He was asked on 2026-10-31 and did not answer. Do not cut it
+   without a yes.
+2. **Look at `clive.html` in a real browser**, at phone width and with a shot
+   clicked open — see **Never looked at**. Everything on it was checked only in
+   headless Chrome.
+3. **Stiction availability wording.** `stiction.html` has the buttons but no
+   eyebrow, heading or "what it needs to run" line. Needs Duncan's words —
+   **do not draft them**.
+4. **Clive's home card has no chips** (the small "Mac" / "Quick Look plugin"
+   tags the other cards carry). Nobody asked; offer it, do not just add it.
+5. **Privacy pages have no `og:image`.** Nobody shares them; left alone.
+
+⚠️ **Wrong in earlier notes, corrected 2026-10-31:** this list used to say
+Mojo has no App Store button and its id is unknown. **It has one**, id
+`6805051709`; the note was simply false. It also said the delete of the old
+Foodie files would be blocked by the auto-mode check — this time `git rm`
+went through.
 
 ## Never looked at
+
+**From 2026-10-31 (the Clive page and the clean-up):**
+
+- **`clive.html` in a real browser.** The in-app browser refused localhost, so
+  every check was headless Chrome: no sideways scroll at 375, 960 and 1280px
+  (`tools/page-check.html`), all seven images load, and full screenshots at
+  1280px. The 375px screenshot came out mid-fade (the scroll reveal), so the
+  phone layout was judged from the DOM and a faded picture only. The live page
+  was checked by `curl` only (it has `shot--upright`, the keyboard WebP returns
+  200, the live `site.css` matches the local one).
+- **The lightbox on Clive shots** — never clicked. Clive's shots are
+  `shot--mac`, so the enlarged view should show them unframed like Mojo's;
+  assumed, not seen.
+- **The cut-out edges at full size.** The five Clive cut-outs were looked at on
+  a red background at about a third of their size, plus four corners enlarged.
+  A one-pixel fringe at the window's rounded corners is possible and was not
+  looked for at 1:1. `05-dark-borderless` uses the dark settings and was looked
+  at the same way.
+- **Mojo's WebP pictures in Safari.** Checked in Chrome only. Safari has shown
+  WebP with transparency since Safari 14 — assumed, not tested.
+- **`og:image` in a real share preview** (Messages, Slack). Only the tags
+  were checked. The app pages use a 512 px square icon (Mojo's is 256 px), which
+  some previews may show small.
 
 **From 2026-10-14 (the Foodie page):**
 
@@ -59,7 +90,9 @@ released. Nothing is half-built.
   never opened; only HTTP 200 checked.
 - **The lightbox** in general — wrapper buttons confirmed in the DOM, never
   clicked open.
-- **`mojo.html` and `conversion.html` below the fold and at phone width.**
+- **`conversion.html` below the fold at phone width.** `mojo.html` was seen
+  whole at 1280px on 2026-10-31 (all nine pictures); both pages pass the 375px
+  no-sideways-scroll check, but neither was looked at in a 375px screenshot.
 - **`prefers-contrast: more`, `prefers-reduced-motion`, and the print
   stylesheet** — none exercised. `.site-footer__legal` was deleted, so print is
   worth one look.
@@ -68,7 +101,7 @@ released. Nothing is half-built.
 
 **There are no tests, no test runner, no build step and nothing to lint** — this
 is hand-written HTML and one stylesheet. Do not go looking for a test command;
-there isn't one, and inventing one is not useful. Verification is these four
+there isn't one, and inventing one is not useful. Verification is these
 moves, all of which were used on 2026-08-25:
 
 ```bash
@@ -80,10 +113,28 @@ for p in "" mojo.html conversion.html stiction.html foodie.html; do \
 curl -s https://conceptdev.com.au/assets/css/site.css | diff - assets/css/site.css
 ```
 
-3. **In the page, via JS, not screenshots** — `naturalWidth` for image loading,
+3. **When the in-app browser will not open localhost** (it refused on
+   2026-10-31), serve the folder with a `ThreadingHTTPServer` and use headless
+   Chrome with the two pages in `tools/`. Serve from the repo root:
+
+   ```bash
+   python3 -c 'import http.server as h; h.ThreadingHTTPServer(("127.0.0.1",8799), h.SimpleHTTPRequestHandler).serve_forever()'
+   ```
+
+   `tools/page-check.html?p=<page>&w=<width>` loads the page in an iframe of
+   that width and prints a `RESULT {…}` line: `scrollW` must equal `vw` (no
+   sideways scroll), `bad` lists images that did not load (one `null` per page
+   is the lightbox's empty image, which is fine), `wide` lists anything poking
+   past the edge. Read it with
+   `--headless=new --disable-gpu --virtual-time-budget=15000 --dump-dom`.
+   `tools/page-frame.html?p=<page>&w=<width>&h=<height>` is the same iframe for
+   screenshots; use a window wider than `w`, with
+   `--run-all-compositor-stages-before-draw --virtual-time-budget=40000
+   --screenshot=…`. See **Sharp edges** for why both are needed.
+4. **In the page, via JS, not screenshots** — `naturalWidth` for image loading,
    `getComputedStyle()` for colour, `getBoundingClientRect()` for spacing and
    overlap. Read **Sharp edges** before trusting any screenshot.
-4. **After changing copy, prove you didn't**: strip the tags from
+5. **After changing copy, prove you didn't**: strip the tags from
    `git show HEAD:<file>` and from the working file and diff the text. This is
    how the 2026-08-25 rebuild was shown to have changed no wording — see
    **Copy**, which is a hard rule.
@@ -106,6 +157,7 @@ curl -s https://conceptdev.com.au/assets/css/site.css | diff - assets/css/site.c
 | `assets/img/conversion/` | One shot per category, named for it — see **Screenshots** below |
 | `assets/img/mojo/` | Nine Mac window captures (WebP), numbered in page order — see **Screenshots** below |
 | `assets/img/clive/` | Five WebP window cut-outs, numbered in page order — see **Screenshots** below |
+| `tools/page-check.html`, `tools/page-frame.html` | Headless-Chrome helpers for checking a page at an exact width — see **Checking your work**. Not linked from any page |
 | `tools/clive-cutout.swift` | Turns a Clive App Store screenshot into a window with a transparent surround — see **Screenshots**. Not linked from any page (but GitHub Pages does serve it) |
 | `assets/img/stiction/` | `1.jpg`–`8.jpg`, one per level, in page order — see **Screenshots** below |
 
@@ -173,6 +225,15 @@ Written for customers, not developers. Four rules:
   ratios. Where a technical fact earns its place, state the outcome instead.
 - **Nothing about earlier versions.** No rewrites, no legacy apps, no migrating
   from an older release.
+
+Two of Duncan's calls on the Clive page, 2026-10-31, that hold for every page:
+
+- **No lists of formats or specs as a line of copy.** "Plays TZX, TAP, Z80,
+  SNA, SZX, DSK, RZX and POK files" was cut as "AI speak", even though it came
+  from his own App Store text.
+- **Headings under a picture are short — one line.** A whole sentence set as a
+  bold heading wraps badly. Lift a short phrase from the sentence for the
+  heading and put the rest under it.
 
 Copy should also be scale-free: nothing that counts the apps ("both", "two
 apps"), so a third product needs no rewrite.
@@ -451,7 +512,12 @@ Things that cost time and will cost it again:
 - **Headless Chrome has a minimum window width** (about 500px). With
   `--window-size=375,…` the page is laid out wider and the picture is cut off
   on the right — it looks like overflow and is not. For a true phone width,
-  load the page in a 375px `<iframe>` inside a wider window.
+  load the page in a 375px `<iframe>` inside a wider window
+  (`tools/page-frame.html`).
+- **Headless screenshots catch the scroll reveal mid-fade.** Panels come out
+  empty or the text washed out, even with the compositor flag. Same lesson as
+  the in-app browser: confirm images in the DOM (`tools/page-check.html`)
+  before believing a blank panel.
 - **Do not size a panel and fit the image to it.** `aspect-ratio` on the figure
   with `height: 100%` on the image inside is circular — the image's own height
   feeds back into the panel's, and depending on which way the browser resolves it

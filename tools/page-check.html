@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><body><pre id="out"></pre><script>
+const q=new URLSearchParams(location.search), w=+q.get('w'), page=q.get('p');
+const f=document.createElement('iframe'); f.style.cssText=`width:${w}px;height:900px;border:0`; f.src='../'+page;
+document.body.prepend(f);
+f.onload=async()=>{const d=f.contentDocument, W=f.contentWindow;
+ d.querySelectorAll('img').forEach(i=>i.loading='eager');
+ d.documentElement.classList.remove('js');
+ await new Promise(r=>setTimeout(r,4000));
+ const vw=d.documentElement.clientWidth;
+ const wide=[...d.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.right>vw+1||r.left<-1)&&!e.closest('.table-scroll')}).slice(0,8).map(e=>e.tagName+'.'+e.className+' '+Math.round(e.getBoundingClientRect().left)+'..'+Math.round(e.getBoundingClientRect().right));
+ const bad=[...d.images].filter(i=>!(i.complete&&i.naturalWidth)).map(i=>i.getAttribute('src'));
+ document.getElementById('out').textContent='RESULT '+JSON.stringify({page,w,vw,scrollW:d.documentElement.scrollWidth,imgs:d.images.length,bad,wide});
+};
+</script>
